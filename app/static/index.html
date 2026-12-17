@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>r3sume — Tailor Resume</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --bg2: #15181d;
+      --panel: #171b21;
+      --panel2: #1b2028;
+      --ink: #e6e8eb;
+      --muted: #9aa3ad;
+      --line: #2a313a;
+      --line2: #343d48;
+      --accent: #3fb950;
+      --accent-soft: #1f3a2a;
+      --accent-text: #7ee787;
+      --danger: #f85149;
+      --danger-soft: #3a1d1f;
+      --blue: #58a6ff;
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+      --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--ui);
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 28px 20px 40px;
+    }
+    header {
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 6px;
+      font-weight: 700;
+    }
+    h1 {
+      font-size: 30px;
+      line-height: 1.1;
+      margin: 0 0 6px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 820px;
+    }
+    .sub strong { color: #c9d1d9; font-weight: 600; }
+    .pill {
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      background: var(--panel);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      white-space: nowrap;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1100px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      min-width: 0;
+    }
+    .card-hd {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #1a1f26;
+    }
+    .card-hd h2 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: #d7dce2;
+    }
+    .card-hd .meta {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+    .card-bd { padding: 16px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 7px;
+      color: #c9d1d9;
+    }
+    .hint { font-weight: 400; color: var(--muted); margin-left: 6px; }
+    textarea, input[type="text"] {
+      width: 100%;
+      border: 1px solid var(--line2);
+      border-radius: 8px;
+      padding: 11px 12px;
+      font: 13px/1.55 var(--ui);
+      color: var(--ink);
+      background: #0d1117;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    textarea:focus, input[type="text"]:focus {
+      border-color: #388bfd;
+      box-shadow: 0 0 0 3px rgba(56, 139, 253, 0.15);
+    }
+    #jd { min-height: 260px; resize: vertical; font-family: var(--mono); font-size: 12px; line-height: 1.6; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    @media (max-width: 700px) { .row { grid-template-columns: 1fr; } #jd { min-height: 200px; } }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    button {
+      appearance: none;
+      border: 1px solid #2f7a43;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font: 600 13px var(--ui);
+      cursor: pointer;
+      background: #238636;
+      color: #fff;
+      transition: background 0.15s, border-color 0.15s;
+      min-width: 140px;
+    }
+    button:hover:not(:disabled) { background: #2ea043; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.secondary {
+      background: #21262d;
+      border-color: #3a424d;
+      color: #c9d1d9;
+      min-width: 0;
+    }
+    button.secondary:hover:not(:disabled) { background: #2a313a; border-color: #4a5562; }
+    button.small { padding: 8px 12px; font-size: 12px; }
+    .status { font-size: 13px; color: var(--muted); min-height: 20px; }
+    .status.error { color: #ff7b72; }
+    .status.ok { color: var(--accent-text); }
+    .spinner {
+      display: inline-block;
+      width: 12px; height: 12px;
+      border: 2px solid #3a4a40;
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      vertical-align: -2px;
+      margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .results {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      display: none;
+    }
+    .results.show { display: block; }
+    .results-label { font-size: 12px; font-weight: 600; color: #c9d1d9; margin-bottom: 10px; }
+    .downloads { display: flex; gap: 10px; flex-wrap: wrap; }
+    .dl {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid #2d4a3a;
+      background: #16261d;
+      color: #7ee787;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .dl:hover { background: #1a3024; border-color: #3a6a50; }
+    .dl .ext {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: #9ad1aa;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #1e3a2a;
+      border: 1px solid #2f5a40;
+    }
+    .run-meta {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--mono);
+      word-break: break-all;
+    }
+    .note {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 10px 12px;
+      background: #13171c;
+      border-radius: 8px;
+      border: 1px solid #232a33;
+      line-height: 1.6;
+    }
+    .note code { color: #c9d1d9; font-family: var(--mono); font-size: 11px; }
+
+    /* Console */
+    .console {
+      margin: 0;
+      padding: 14px;
+      background: #0b0e12;
+      color: #b9c3cc;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.65;
+      min-height: 180px;
+      max-height: 280px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .console .ts { color: #6e7681; }
+    .console .line-err { color: #ff7b72; }
+    .console .line-ok { color: #7ee787; }
+    .console .line-dim { color: #8b949e; }
+
+    /* Diff */
+    .diff-wrap {
+      margin: 0;
+      padding: 0;
+      background: #0d1117;
+      min-height: 100px;
+      max-height: 320px;
+      overflow: auto;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .diff-empty {
+      padding: 18px 16px;
+      color: var(--muted);
+      font-size: 13px;
+      font-family: var(--ui);
+    }
+    .diff-line {
+      display: block;
+      padding: 0 14px;
+      white-space: pre;
+      min-width: 100%;
+      width: fit-content;
+      border-left: 3px solid transparent;
+    }
+    .diff-add { background: #12261a; color: #aff5b4; border-left-color: #2ea043; }
+    .diff-del { background: #2a1417; color: #ffd7d5; border-left-color: #f85149; }
+    .diff-hunk { background: #131d2e; color: #79c0ff; }
+    .diff-meta { color: #8b949e; background: #161b22; }
+    .diff-ctx { color: #c9d1d9; }
+
+    .stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+    /* Editor / Preview */
+    .editor-section { margin-top: 16px; }
+    .editor-toolbar {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #14181e;
+    }
+    .editor-toolbar .spacer { flex: 1; }
+    .editor-toolbar .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .editor-toolbar input[type="checkbox"] { accent-color: #2ea043; }
+    .editor-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      min-height: 720px;
+    }
+    @media (max-width: 1100px) {
+      .editor-split { grid-template-columns: 1fr; min-height: auto; }
+    }
+    .editor-pane {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--line);
+    }
+    @media (max-width: 1100px) {
+      .editor-pane { border-right: 0; border-bottom: 1px solid var(--line); }
+    }
+    .preview-pane {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: #0d1117;
+    }
+    .pane-hd {
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 1px solid var(--line);
+      background: #13171d;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .pane-hd .right { font-weight: 500; text-transform: none; letter-spacing: 0; }
+    #tex-editor {
+      flex: 1;
+      width: 100%;
+      min-height: 680px;
+      resize: none;
+      border: 0;
+      border-radius: 0;
+      padding: 14px;
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.7;
+      color: #d7dce2;
+      background: #0d1117;
+      outline: none;
+      tab-size: 2;
+    }
+    #tex-editor:focus { box-shadow: none; border: 0; }
+    .preview-frame-wrap {
+      flex: 1;
+      min-height: 680px;
+      background: #2b313a;
+      position: relative;
+    }
+    @media (max-width: 1100px) {
+      #tex-editor { min-height: 420px; }
+      .preview-frame-wrap { min-height: 520px; }
+    }
+    #pdf-preview {
+      width: 100%;
+      height: 100%;
+      min-height: inherit;
+      border: 0;
+      background: #525659;
+      display: block;
+    }
+    .preview-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9aa3ad;
+      font-size: 13px;
+      padding: 24px;
+      text-align: center;
+      pointer-events: none;
+    }
+    .preview-placeholder.hidden { display: none; }
+    .compile-status {
+      padding: 8px 14px;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      background: #13171d;
+      min-height: 34px;
+      font-family: var(--mono);
+      white-space: pre-wrap;
+    }
+    .compile-status.error { color: #ff7b72; }
+    .compile-status.ok { color: #7ee787; }
+
+    footer {
+      margin-top: 18px;
+      font-size: 12px;
+      color: #6e7681;
+      text-align: center;
+      font-family: var(--mono);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <p class="eyebrow">Local resume tailor</p>
+        <h1>r3sume</h1>
+        <p class="sub">Set your base LaTeX resume template, paste a job description to tailor <strong>Skills</strong> with <strong>OpenCode CLI</strong>, then edit and preview the compiled PDF. Base template is saved locally as <code style="font-family:var(--mono);font-size:12px;color:#c9d1d9">main.tex</code>.</p>
+      </div>
+      <div class="pill">127.0.0.1:3142</div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-hd">
+          <h2>Job description</h2>
+          <span class="meta">tailor input</span>
+        </div>
+        <div class="card-bd">
+          <label for="jd">JD <span class="hint">(paste full job description)</span></label>
+          <textarea id="jd" placeholder="Paste the job description here..." spellcheck="false"></textarea>
+
+          <div class="row">
+            <div>
+              <label for="company">Company <span class="hint">(optional)</span></label>
+              <input type="text" id="company" placeholder="e.g. Acme" />
+            </div>
+            <div>
+              <label for="role">Role <span class="hint">(optional)</span></label>
+              <input type="text" id="role" placeholder="e.g. Backend Engineer" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="btn" type="button">Tailor Resume</button>
+            <div id="status" class="status" aria-live="polite"></div>
+          </div>
+
+          <div id="results" class="results">
+            <div class="results-label">Downloads (last tailor run)</div>
+            <div class="downloads">
+              <a id="dl-pdf" class="dl" href="#" download><span class="ext">PDF</span> <span id="dl-pdf-name">resume.pdf</span></a>
+              <a id="dl-tex" class="dl" href="#" download><span class="ext">TEX</span> <span id="dl-tex-name">resume.tex</span></a>
+            </div>
+            <div id="run-meta" class="run-meta"></div>
+          </div>
+
+          <div class="note">
+            <strong>Rule:</strong> tailor changes only <code>\section{Skills}</code>. JD-mentioned technical skills/keywords are added for ATS coverage, and existing skills are kept. Header, experience, projects, education, dates, and metrics stay identical.
+          </div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="card">
+          <div class="card-hd">
+            <h2>Debug console</h2>
+            <span class="meta" id="console-meta">idle</span>
+          </div>
+          <pre id="console" class="console">ready.</pre>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <h2>Changes (diff)</h2>
+            <span class="meta" id="diff-meta">no run yet</span>
+          </div>
+          <div id="diff" class="diff-wrap"><div class="diff-empty">Diff will appear here after a successful tailor run.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card editor-section">
+      <div class="card-hd">
+        <h2>Editor / Preview</h2>
+        <span class="meta" id="editor-meta">edit .tex · auto-compiles preview</span>
+      </div>
+      <div class="editor-toolbar">
+        <button id="btn-save-base" type="button" class="small">Save as base template</button>
+        <button id="btn-load-base" type="button" class="secondary small">Load base template</button>
+        <button id="btn-load-tailored" type="button" class="secondary small">Load last tailored</button>
+        <button id="btn-compile" type="button" class="secondary small">Refresh preview</button>
+        <button id="btn-download-tex" type="button" class="secondary small">Download .tex</button>
+        <button id="btn-download-pdf" type="button" class="secondary small">Download PDF</button>
+        <div class="spacer"></div>
+        <label class="toggle"><input type="checkbox" id="auto-preview" checked /> Auto preview (1.2s)</label>
+      </div>
+      <div class="editor-split">
+        <div class="editor-pane">
+          <div class="pane-hd">
+            <span>LaTeX source</span>
+            <span class="right" id="editor-source-label">base: main.tex</span>
+          </div>
+          <textarea id="tex-editor" spellcheck="false" wrap="off" placeholder="Paste your base LaTeX resume (.tex) here, then click 'Save as base template'..."></textarea>
+        </div>
+        <div class="preview-pane">
+          <div class="pane-hd">
+            <span>PDF preview</span>
+            <span class="right" id="preview-meta">not compiled</span>
+          </div>
+          <div class="preview-frame-wrap">
+            <div id="preview-placeholder" class="preview-placeholder">Preview will appear here after compile.</div>
+            <iframe id="pdf-preview" title="PDF preview"></iframe>
+          </div>
+        </div>
+      </div>
+      <div id="compile-status" class="compile-status">Ready. Edit TeX and preview will recompile automatically.</div>
+    </div>
+
+    <footer>opencode cli · docker pdflatex · skills-only tailoring · editable tex + live preview</footer>
+  </div>
+
+  <script>
+    const jdEl = document.getElementById('jd');
+    const companyEl = document.getElementById('company');
+    const roleEl = document.getElementById('role');
+    const btn = document.getElementById('btn');
+    const statusEl = document.getElementById('status');
+    const resultsEl = document.getElementById('results');
+    const dlPdf = document.getElementById('dl-pdf');
+    const dlTex = document.getElementById('dl-tex');
+    const dlPdfName = document.getElementById('dl-pdf-name');
+    const dlTexName = document.getElementById('dl-tex-name');
+    const runMetaEl = document.getElementById('run-meta');
+    const consoleEl = document.getElementById('console');
+    const consoleMetaEl = document.getElementById('console-meta');
+    const diffEl = document.getElementById('diff');
+    const diffMetaEl = document.getElementById('diff-meta');
+
+    const texEditor = document.getElementById('tex-editor');
+    const pdfPreview = document.getElementById('pdf-preview');
+    const previewPlaceholder = document.getElementById('preview-placeholder');
+    const previewMeta = document.getElementById('preview-meta');
+    const compileStatus = document.getElementById('compile-status');
+    const editorSourceLabel = document.getElementById('editor-source-label');
+    const autoPreviewEl = document.getElementById('auto-preview');
+
+    const btnSaveBase = document.getElementById('btn-save-base');
+    const btnLoadBase = document.getElementById('btn-load-base');
+    const btnLoadTailored = document.getElementById('btn-load-tailored');
+    const btnCompile = document.getElementById('btn-compile');
+    const btnDownloadTex = document.getElementById('btn-download-tex');
+    const btnDownloadPdf = document.getElementById('btn-download-pdf');
+
+    let lastTailored = { runId: null, tex: null, pdfUrl: null, pdfName: 'resume_tailored.pdf', texName: 'resume_tailored.tex' };
+    let previewBlobUrl = null;
+    let compileTimer = null;
+    let compileInFlight = null;
+    let compileQueued = false;
+    let lastGoodPreviewUrl = null;
+
+    function esc(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function setStatus(msg, kind) {
+      statusEl.className = 'status' + (kind ? ' ' + kind : '');
+      statusEl.innerHTML = msg || '';
+    }
+
+    function setBusy(busy) {
+      btn.disabled = busy;
+      btn.textContent = busy ? 'Tailoring...' : 'Tailor Resume';
+      consoleMetaEl.textContent = busy ? 'running' : consoleMetaEl.textContent;
+    }
+
+    function clearConsole() { consoleEl.innerHTML = ''; }
+
+    function appendLog(ts, msg, kind) {
+      const line = document.createElement('div');
+      const cls = kind ? ' class="line-' + kind + '"' : '';
+      line.innerHTML = '<span class="ts">[' + esc(ts || '') + ']</span> <span' + cls + '>' + esc(msg || '') + '</span>';
+      consoleEl.appendChild(line);
+      consoleEl.scrollTop = consoleEl.scrollHeight;
+    }
+
+    function renderDiff(diffText) {
+      if (!diffText || !diffText.trim()) {
+        diffEl.innerHTML = '<div class="diff-empty">No differences detected (Skills section unchanged).</div>';
+        diffMetaEl.textContent = 'no changes';
+        return;
+      }
+      const lines = diffText.replace(/\r\n/g, '\n').split('\n');
+      let adds = 0, dels = 0;
+      const html = lines.map((line) => {
+        let cls = 'diff-ctx';
+        if (line.startsWith('+++') || line.startsWith('---')) cls = 'diff-meta';
+        else if (line.startsWith('@@')) cls = 'diff-hunk';
+        else if (line.startsWith('+')) { cls = 'diff-add'; adds++; }
+        else if (line.startsWith('-')) { cls = 'diff-del'; dels++; }
+        return '<span class="diff-line ' + cls + '">' + esc(line) + '</span>';
+      }).join('');
+      diffEl.innerHTML = html;
+      diffMetaEl.textContent = '+' + adds + ' / -' + dels;
+    }
+
+    function setCompileStatus(msg, kind) {
+      compileStatus.className = 'compile-status' + (kind ? ' ' + kind : '');
+      compileStatus.textContent = msg || '';
+    }
+
+    function setPreviewUrl(url) {
+      if (previewBlobUrl && previewBlobUrl !== url) {
+        URL.revokeObjectURL(previewBlobUrl);
+      }
+      previewBlobUrl = url;
+      lastGoodPreviewUrl = url;
+      pdfPreview.src = url;
+      previewPlaceholder.classList.add('hidden');
+    }
+
+    async function loadBaseTemplate() {
+      setCompileStatus('Loading base template...', '');
+      try {
+        const res = await fetch('/api/template');
+        if (!res.ok) {
+          let msg = 'Failed to load template (' + res.status + ')';
+          try { const j = await res.json(); if (j.error) msg = j.error; } catch {}
+          throw new Error(msg);
+        }
+        const tex = await res.text();
+        texEditor.value = tex;
+        editorSourceLabel.textContent = 'base: main.tex';
+        setCompileStatus('Base template loaded.', 'ok');
+        schedulePreview(0);
+      } catch (e) {
+        const msg = (e && e.message) ? e.message : String(e);
+        if (/not set/i.test(msg)) {
+          texEditor.value = '';
+          editorSourceLabel.textContent = 'no base template';
+          previewPlaceholder.classList.remove('hidden');
+          previewMeta.textContent = 'no template';
+          setCompileStatus('No base template set. Paste your LaTeX (.tex) resume here and click "Save as base template".', 'error');
+        } else {
+          setCompileStatus('Error loading template: ' + msg, 'error');
+        }
+      }
+    }
+
+    async function saveBaseTemplate() {
+      const tex = texEditor.value || '';
+      if (!tex.trim()) {
+        setCompileStatus('Editor is empty. Paste your LaTeX resume first.', 'error');
+        return;
+      }
+      if (!confirm('Save current editor content as the base template (main.tex)?')) return;
+      setCompileStatus('Saving base template...', '');
+      try {
+        const res = await fetch('/api/template', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tex })
+        });
+        const text = await res.text();
+        let data = {};
+        try { data = JSON.parse(text); } catch {}
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || ('Save failed (' + res.status + ')'));
+        }
+        editorSourceLabel.textContent = 'base: main.tex';
+        setCompileStatus('Base template saved to main.tex.', 'ok');
+      } catch (e) {
+        setCompileStatus('Save error: ' + ((e && e.message) ? e.message : String(e)), 'error');
+      }
+    }
+
+    async function compilePreview() {
+      const tex = texEditor.value;
+      if (!tex.trim()) {
+        setCompileStatus('Editor is empty.', 'error');
+        return;
+      }
+      if (compileInFlight) {
+        compileQueued = true;
+        return;
+      }
+
+      compileInFlight = true;
+      previewMeta.textContent = 'compiling...';
+      setCompileStatus('Compiling preview with Docker pdflatex...', '');
+      try {
+        const res = await fetch('/api/compile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tex })
+        });
+        if (!res.ok) {
+          const text = await res.text();
+          let msg = 'Compile failed (' + res.status + ')';
+          try { const j = JSON.parse(text); if (j.error) msg = j.error; } catch { if (text) msg = text.slice(0, 2000); }
+          throw new Error(msg);
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        setPreviewUrl(url);
+        previewMeta.textContent = 'updated ' + new Date().toLocaleTimeString('en-GB', { hour12: false });
+        setCompileStatus('Preview compiled successfully.', 'ok');
+      } catch (e) {
+        const msg = (e && e.message) ? e.message : String(e);
+        previewMeta.textContent = 'compile error';
+        setCompileStatus('Compile error:\n' + msg, 'error');
+        // keep last good preview visible
+      } finally {
+        compileInFlight = false;
+        if (compileQueued) {
+          compileQueued = false;
+          schedulePreview(100);
+        }
+      }
+    }
+
+    function schedulePreview(delay) {
+      if (!autoPreviewEl.checked && delay !== 0) return;
+      clearTimeout(compileTimer);
+      const ms = typeof delay === 'number' ? delay : 1200;
+      compileTimer = setTimeout(() => { compilePreview(); }, ms);
+    }
+
+    function downloadEditorTex() {
+      const tex = texEditor.value || '';
+      const blob = new Blob([tex], { type: 'application/x-tex;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = (lastTailored && lastTailored.texName) ? lastTailored.texName : 'resume.tex';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function downloadEditorPdf() {
+      // Compile current editor content to ensure PDF matches editor
+      const tex = texEditor.value || '';
+      if (!tex.trim()) { setCompileStatus('Editor is empty.', 'error'); return; }
+      setCompileStatus('Compiling PDF for download...', '');
+      previewMeta.textContent = 'compiling...';
+      try {
+        const res = await fetch('/api/compile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tex })
+        });
+        if (!res.ok) {
+          const text = await res.text();
+          let msg = 'Compile failed (' + res.status + ')';
+          try { const j = JSON.parse(text); if (j.error) msg = j.error; } catch { if (text) msg = text.slice(0, 2000); }
+          throw new Error(msg);
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        // also update preview
+        setPreviewUrl(url);
+        previewMeta.textContent = 'updated ' + new Date().toLocaleTimeString('en-GB', { hour12: false });
+        setCompileStatus('PDF compiled. Downloading...', 'ok');
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = (lastTailored && lastTailored.pdfName) ? lastTailored.pdfName : 'resume.pdf';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } catch (e) {
+        const msg = (e && e.message) ? e.message : String(e);
+        previewMeta.textContent = 'compile error';
+        setCompileStatus('Compile error:\n' + msg, 'error');
+      }
+    }
+
+    async function loadLastTailored() {
+      if (!lastTailored.runId) {
+        setCompileStatus('No tailored run yet. Run "Tailor Resume" first.', 'error');
+        return;
+      }
+      try {
+        setCompileStatus('Loading last tailored .tex...', '');
+        const res = await fetch('/api/download/' + encodeURIComponent(lastTailored.runId) + '/tex');
+        if (!res.ok) throw new Error('Failed to load tailored tex (' + res.status + ')');
+        const tex = await res.text();
+        texEditor.value = tex;
+        editorSourceLabel.textContent = 'tailored: ' + lastTailored.runId;
+        setCompileStatus('Loaded last tailored resume.', 'ok');
+        // show the known-good PDF for this run
+        const pdfUrl = '/api/download/' + encodeURIComponent(lastTailored.runId) + '/pdf';
+        pdfPreview.src = pdfUrl;
+        previewPlaceholder.classList.add('hidden');
+        previewMeta.textContent = 'tailored run';
+      } catch (e) {
+        setCompileStatus('Error: ' + (e.message || e), 'error');
+      }
+    }
+
+    async function tailor() {
+      const jd = jdEl.value.trim();
+      const company = companyEl.value.trim();
+      const role = roleEl.value.trim();
+      if (!jd) {
+        setStatus('Paste a job description first.', 'error');
+        jdEl.focus();
+        return;
+      }
+
+      setBusy(true);
+      resultsEl.classList.remove('show');
+      clearConsole();
+      diffEl.innerHTML = '<div class="diff-empty">Waiting for result...</div>';
+      diffMetaEl.textContent = 'pending';
+      setStatus('<span class="spinner"></span>Tailoring skills with OpenCode and compiling PDF…');
+      appendLog(new Date().toLocaleTimeString('en-GB', { hour12: false }), 'starting request...', 'dim');
+
+      try {
+        const res = await fetch('/api/tailor', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ jd, company, role })
+        });
+
+        if (!res.ok) {
+          const text = await res.text();
+          let msg = 'Request failed (' + res.status + ')';
+          try { const j = JSON.parse(text); if (j.error) msg = j.error; } catch {}
+          throw new Error(msg);
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let doneEvent = null;
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+          for (const line of lines) {
+            const s = line.trim();
+            if (!s) continue;
+            let evt;
+            try { evt = JSON.parse(s); } catch { appendLog('--:--:--', s, 'dim'); continue; }
+
+            if (evt.type === 'log') {
+              const msg = evt.msg || '';
+              let kind = '';
+              if (/error|failed|exception/i.test(msg)) kind = 'err';
+              else if (/^done$|saved dist|PDF compiled|validation ok/i.test(msg)) kind = 'ok';
+              appendLog(evt.ts || new Date().toLocaleTimeString('en-GB', { hour12: false }), msg, kind);
+            } else if (evt.type === 'done') {
+              doneEvent = evt;
+            } else if (evt.type === 'error') {
+              throw new Error(evt.error || 'Unknown error');
+            }
+          }
+        }
+
+        const tail = buffer.trim();
+        if (tail) {
+          try {
+            const evt = JSON.parse(tail);
+            if (evt.type === 'done') doneEvent = evt;
+            else if (evt.type === 'error') throw new Error(evt.error || 'Unknown error');
+            else if (evt.type === 'log') appendLog(evt.ts || '', evt.msg || '');
+          } catch (e) {
+            if (e instanceof SyntaxError) appendLog('--:--:--', tail, 'dim');
+            else throw e;
+          }
+        }
+
+        if (!doneEvent || !doneEvent.ok) {
+          throw new Error('No completion event received from server');
+        }
+
+        const pdfUrl = '/api/download/' + encodeURIComponent(doneEvent.run_id) + '/pdf';
+        const texUrl = '/api/download/' + encodeURIComponent(doneEvent.run_id) + '/tex';
+
+        dlPdf.href = pdfUrl;
+        dlPdf.download = doneEvent.pdf_name;
+        dlPdfName.textContent = doneEvent.pdf_name;
+
+        dlTex.href = texUrl;
+        dlTex.download = doneEvent.tex_name;
+        dlTexName.textContent = doneEvent.tex_name;
+
+        runMetaEl.textContent = 'Run: ' + doneEvent.run_id + '  ·  saved to dist/' + doneEvent.run_id + '/';
+        resultsEl.classList.add('show');
+        renderDiff(doneEvent.diff || '');
+        setStatus('Done. Tailored resume loaded into editor.', 'ok');
+        consoleMetaEl.textContent = 'complete';
+
+        // Load tailored result into editor + preview
+        lastTailored = { runId: doneEvent.run_id, tex: null, pdfName: doneEvent.pdf_name, texName: doneEvent.tex_name };
+        try {
+          const texRes = await fetch(texUrl);
+          if (texRes.ok) {
+            const tailoredTex = await texRes.text();
+            lastTailored.tex = tailoredTex;
+            texEditor.value = tailoredTex;
+            editorSourceLabel.textContent = 'tailored: ' + doneEvent.run_id;
+          }
+        } catch {}
+        pdfPreview.src = pdfUrl;
+        previewPlaceholder.classList.add('hidden');
+        previewMeta.textContent = 'tailored run';
+        setCompileStatus('Tailored resume loaded. You can edit the TeX and preview will recompile.', 'ok');
+
+      } catch (err) {
+        console.error(err);
+        const msg = (err && err.message) ? err.message : String(err);
+        appendLog(new Date().toLocaleTimeString('en-GB', { hour12: false }), 'ERROR: ' + msg, 'err');
+        setStatus('Error: ' + msg, 'error');
+        consoleMetaEl.textContent = 'error';
+        if (diffMetaEl.textContent === 'pending') {
+          diffEl.innerHTML = '<div class="diff-empty">No diff (run failed).</div>';
+          diffMetaEl.textContent = 'failed';
+        }
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    // Wire up events
+    btn.addEventListener('click', tailor);
+    jdEl.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); tailor(); }
+    });
+
+    btnSaveBase.addEventListener('click', saveBaseTemplate);
+    btnLoadBase.addEventListener('click', loadBaseTemplate);
+    btnLoadTailored.addEventListener('click', loadLastTailored);
+    btnCompile.addEventListener('click', () => compilePreview());
+    btnDownloadTex.addEventListener('click', downloadEditorTex);
+    btnDownloadPdf.addEventListener('click', downloadEditorPdf);
+
+    texEditor.addEventListener('input', () => {
+      editorSourceLabel.textContent = editorSourceLabel.textContent.replace(/^base: /, 'edited: ').replace(/^tailored: /, 'edited: ');
+      if (!editorSourceLabel.textContent.startsWith('edited:')) editorSourceLabel.textContent = 'edited';
+      schedulePreview();
+    });
+
+    // Tab support in editor
+    texEditor.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = texEditor.selectionStart;
+        const end = texEditor.selectionEnd;
+        const val = texEditor.value;
+        texEditor.value = val.substring(0, start) + '  ' + val.substring(end);
+        texEditor.selectionStart = texEditor.selectionEnd = start + 2;
+        schedulePreview();
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        compilePreview();
+      }
+    });
+
+    autoPreviewEl.addEventListener('change', () => {
+      if (autoPreviewEl.checked) schedulePreview(300);
+    });
+
+    // Initial load
+    loadBaseTemplate();
+  </script>
+</body>
+</html>

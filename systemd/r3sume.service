@@ -1,0 +1,17 @@
+[Unit]
+Description=r3sume - local resume tailoring web UI
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/path/to/r3sume
+ExecStart=/usr/bin/python3 /path/to/r3sume/app/server.py
+Restart=on-failure
+RestartSec=2
+Environment=R3SUME_HOST=127.0.0.1
+Environment=R3SUME_PORT=3142
+# Ensure opencode/docker are on PATH (adjust if needed)
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+
+[Install]
+WantedBy=default.target
