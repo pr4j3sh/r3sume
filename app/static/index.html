@@ -3,26 +3,31 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>r3sume — Tailor Resume</title>
+  <title>r3sume</title>
   <style>
     :root {
-      --bg: #0f1115;
-      --bg2: #15181d;
-      --panel: #171b21;
-      --panel2: #1b2028;
-      --ink: #e6e8eb;
-      --muted: #9aa3ad;
-      --line: #2a313a;
-      --line2: #343d48;
-      --accent: #3fb950;
-      --accent-soft: #1f3a2a;
-      --accent-text: #7ee787;
+      --bg: #0d1117;
+      --bg-subtle: #11161d;
+      --panel: #151b23;
+      --panel-2: #191f28;
+      --panel-3: #0f141a;
+      --ink: #e6edf3;
+      --ink-muted: #9da7b3;
+      --ink-dim: #7d8590;
+      --line: #2b3440;
+      --line-soft: #232b35;
+      --accent: #2ea043;
+      --accent-hover: #3fb950;
+      --accent-bg: #13261a;
+      --accent-border: #2a5a3a;
       --danger: #f85149;
-      --danger-soft: #3a1d1f;
-      --blue: #58a6ff;
+      --danger-bg: #2a1719;
+      --focus: #388bfd;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 2px rgba(0,0,0,0.2), 0 8px 24px rgba(0,0,0,0.18);
       --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
       --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      --radius: 10px;
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
@@ -30,156 +35,213 @@
       background: var(--bg);
       color: var(--ink);
       font-family: var(--ui);
-      line-height: 1.4;
+      line-height: 1.45;
       min-height: 100vh;
     }
-    .wrap {
-      max-width: 1480px;
-      margin: 0 auto;
-      padding: 28px 20px 40px;
+
+    /* Scrollbars */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #3a4450 #141a21;
     }
-    header {
-      margin-bottom: 20px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--line);
+    *::-webkit-scrollbar { width: 10px; height: 10px; }
+    *::-webkit-scrollbar-track { background: #141a21; border-radius: 10px; }
+    *::-webkit-scrollbar-thumb {
+      background: #3a4450;
+      border-radius: 10px;
+      border: 2px solid #141a21;
+    }
+    *::-webkit-scrollbar-thumb:hover { background: #4b5867; }
+    *::-webkit-scrollbar-corner { background: #141a21; }
+
+    a { color: inherit; }
+    .wrap {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 24px 20px 36px;
+    }
+
+    /* Header */
+    .topbar {
       display: flex;
+      align-items: flex-start;
       justify-content: space-between;
-      align-items: flex-end;
-      gap: 16px;
+      gap: 20px;
+      padding: 6px 2px 20px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--line);
       flex-wrap: wrap;
     }
+    .brand {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #1d2a22 0%, #162019 100%);
+      border: 1px solid #2a4434;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #7ee787;
+      flex-shrink: 0;
+    }
+    .brand-mark svg { width: 20px; height: 20px; }
     .eyebrow {
       font-size: 11px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin: 0 0 6px;
       font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      margin: 0 0 4px;
     }
     h1 {
-      font-size: 30px;
+      margin: 0;
+      font-size: 28px;
       line-height: 1.1;
-      margin: 0 0 6px;
       font-weight: 650;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.02em;
+      color: #f0f6fc;
     }
     .sub {
-      margin: 0;
-      color: var(--muted);
+      margin: 7px 0 0;
       font-size: 14px;
-      max-width: 820px;
+      color: var(--ink-muted);
+      max-width: 760px;
     }
-    .sub strong { color: #c9d1d9; font-weight: 600; }
-    .pill {
-      font-size: 12px;
-      color: var(--muted);
+    .sub strong { color: #d0d7de; font-weight: 600; }
+    .top-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .top-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 8px;
       border: 1px solid var(--line);
-      background: var(--panel);
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-family: var(--mono);
-      white-space: nowrap;
+      background: #161c24;
+      color: #c9d1d9;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
     }
+    .top-link:hover {
+      background: #1c2430;
+      border-color: #3a4552;
+      color: #f0f6fc;
+    }
+    .top-link svg, .btn-icon svg {
+      width: 15px; height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Cards */
     .grid {
       display: grid;
       grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
       gap: 16px;
       align-items: start;
     }
-    @media (max-width: 1100px) {
-      .grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 1120px) { .grid { grid-template-columns: 1fr; } }
     .card {
       background: var(--panel);
       border: 1px solid var(--line);
       border-radius: var(--radius);
       overflow: hidden;
       min-width: 0;
+      box-shadow: var(--shadow);
     }
     .card-hd {
-      padding: 12px 16px;
+      padding: 13px 16px;
       border-bottom: 1px solid var(--line);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(180deg, #1a212a 0%, #171d25 100%);
+    }
+    .card-title {
+      display: flex;
+      align-items: center;
       gap: 10px;
-      background: #1a1f26;
+      min-width: 0;
+    }
+    .card-title svg {
+      width: 15px; height: 15px;
+      color: #8b949e;
+      flex-shrink: 0;
     }
     .card-hd h2 {
       margin: 0;
       font-size: 13px;
       font-weight: 600;
-      color: #d7dce2;
+      color: #e6edf3;
     }
     .card-hd .meta {
       font-size: 11px;
-      color: var(--muted);
+      color: var(--ink-dim);
       font-family: var(--mono);
+      white-space: nowrap;
     }
-    .card-bd { padding: 16px; }
+    .card-bd { padding: 18px; }
+
+    /* Form */
     label {
       display: block;
       font-size: 12px;
       font-weight: 600;
-      margin-bottom: 7px;
+      margin-bottom: 8px;
       color: #c9d1d9;
     }
-    .hint { font-weight: 400; color: var(--muted); margin-left: 6px; }
+    .hint { font-weight: 400; color: var(--ink-dim); margin-left: 6px; }
     textarea, input[type="text"] {
       width: 100%;
-      border: 1px solid var(--line2);
+      border: 1px solid #303945;
       border-radius: 8px;
-      padding: 11px 12px;
-      font: 13px/1.55 var(--ui);
+      padding: 11px 13px;
+      font: 13px/1.6 var(--ui);
       color: var(--ink);
       background: #0d1117;
       outline: none;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
     textarea:focus, input[type="text"]:focus {
-      border-color: #388bfd;
-      box-shadow: 0 0 0 3px rgba(56, 139, 253, 0.15);
+      border-color: var(--focus);
+      box-shadow: 0 0 0 3px rgba(56,139,253,0.15);
     }
-    #jd { min-height: 260px; resize: vertical; font-family: var(--mono); font-size: 12px; line-height: 1.6; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    textarea::placeholder, input::placeholder { color: #6e7681; }
+    #jd {
+      min-height: 260px;
+      resize: vertical;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
     @media (max-width: 700px) { .row { grid-template-columns: 1fr; } #jd { min-height: 200px; } }
     .actions {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-top: 14px;
+      margin-top: 16px;
       flex-wrap: wrap;
     }
-    button {
-      appearance: none;
-      border: 1px solid #2f7a43;
-      border-radius: 8px;
-      padding: 10px 18px;
-      font: 600 13px var(--ui);
-      cursor: pointer;
-      background: #238636;
-      color: #fff;
-      transition: background 0.15s, border-color 0.15s;
-      min-width: 140px;
-    }
-    button:hover:not(:disabled) { background: #2ea043; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    button.secondary {
-      background: #21262d;
-      border-color: #3a424d;
-      color: #c9d1d9;
-      min-width: 0;
-    }
-    button.secondary:hover:not(:disabled) { background: #2a313a; border-color: #4a5562; }
-    button.small { padding: 8px 12px; font-size: 12px; }
-    .status { font-size: 13px; color: var(--muted); min-height: 20px; }
+    .status { font-size: 13px; color: var(--ink-muted); min-height: 20px; }
     .status.error { color: #ff7b72; }
-    .status.ok { color: var(--accent-text); }
+    .status.ok { color: #7ee787; }
     .spinner {
       display: inline-block;
-      width: 12px; height: 12px;
-      border: 2px solid #3a4a40;
-      border-top-color: var(--accent);
+      width: 13px; height: 13px;
+      border: 2px solid #30463a;
+      border-top-color: #3fb950;
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
       vertical-align: -2px;
@@ -187,9 +249,49 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    /* Buttons */
+    button {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font: 600 13px var(--ui);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .btn-primary {
+      background: #238636;
+      border-color: #2ea043;
+      color: #fff;
+      min-width: 150px;
+      justify-content: center;
+    }
+    .btn-primary:hover:not(:disabled) { background: #2ea043; }
+    .btn-secondary {
+      background: #212830;
+      border-color: #363f4a;
+      color: #c9d1d9;
+    }
+    .btn-secondary:hover:not(:disabled) { background: #2a323d; border-color: #46515e; color: #e6edf3; }
+    .btn-ghost {
+      background: transparent;
+      border-color: #343d48;
+      color: #c9d1d9;
+    }
+    .btn-ghost:hover:not(:disabled) { background: #1c222b; border-color: #46515e; }
+    .btn-small { padding: 8px 12px; font-size: 12px; font-weight: 500; }
+    .btn-small svg { width: 13px; height: 13px; }
+
+    /* Results */
     .results {
-      margin-top: 14px;
-      padding-top: 14px;
+      margin-top: 16px;
+      padding-top: 16px;
       border-top: 1px solid var(--line);
       display: none;
     }
@@ -199,17 +301,19 @@
     .dl {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 9px 14px;
+      gap: 10px;
+      padding: 10px 14px;
       border-radius: 8px;
-      border: 1px solid #2d4a3a;
-      background: #16261d;
+      border: 1px solid #2a4a38;
+      background: #142219;
       color: #7ee787;
       text-decoration: none;
       font-size: 13px;
       font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
     }
-    .dl:hover { background: #1a3024; border-color: #3a6a50; }
+    .dl:hover { background: #183022; border-color: #3a6a50; }
+    .dl svg { width: 15px; height: 15px; color: #7ee787; }
     .dl .ext {
       font-family: var(--mono);
       font-size: 10px;
@@ -217,39 +321,48 @@
       font-weight: 700;
       padding: 2px 6px;
       border-radius: 4px;
-      background: #1e3a2a;
-      border: 1px solid #2f5a40;
+      background: #1b3326;
+      border: 1px solid #2d5a42;
     }
     .run-meta {
       margin-top: 10px;
       font-size: 11px;
-      color: var(--muted);
+      color: var(--ink-dim);
       font-family: var(--mono);
       word-break: break-all;
     }
     .note {
-      margin-top: 14px;
+      margin-top: 16px;
       font-size: 12px;
-      color: var(--muted);
-      padding: 10px 12px;
-      background: #13171c;
+      color: var(--ink-muted);
+      padding: 12px 14px;
+      background: #11161d;
       border-radius: 8px;
-      border: 1px solid #232a33;
-      line-height: 1.6;
+      border: 1px solid #232b35;
+      line-height: 1.65;
     }
-    .note code { color: #c9d1d9; font-family: var(--mono); font-size: 11px; }
+    .note strong { color: #c9d1d9; }
+    .note code {
+      color: #c9d1d9;
+      font-family: var(--mono);
+      font-size: 11px;
+      background: #1a2029;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
 
-    /* Console */
+    /* Console / Diff */
+    .stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
     .console {
       margin: 0;
-      padding: 14px;
-      background: #0b0e12;
-      color: #b9c3cc;
+      padding: 14px 16px;
+      background: #0a0e13;
+      color: #b9c5d1;
       font-family: var(--mono);
       font-size: 12px;
-      line-height: 1.65;
-      min-height: 180px;
-      max-height: 280px;
+      line-height: 1.7;
+      min-height: 190px;
+      max-height: 290px;
       overflow: auto;
       white-space: pre-wrap;
       word-break: break-word;
@@ -258,28 +371,26 @@
     .console .line-err { color: #ff7b72; }
     .console .line-ok { color: #7ee787; }
     .console .line-dim { color: #8b949e; }
-
-    /* Diff */
     .diff-wrap {
       margin: 0;
       padding: 0;
       background: #0d1117;
-      min-height: 100px;
+      min-height: 110px;
       max-height: 320px;
       overflow: auto;
       font-family: var(--mono);
       font-size: 12px;
-      line-height: 1.6;
+      line-height: 1.7;
     }
     .diff-empty {
-      padding: 18px 16px;
-      color: var(--muted);
+      padding: 20px 16px;
+      color: var(--ink-dim);
       font-size: 13px;
       font-family: var(--ui);
     }
     .diff-line {
       display: block;
-      padding: 0 14px;
+      padding: 0 16px;
       white-space: pre;
       min-width: 100%;
       width: fit-content;
@@ -291,45 +402,52 @@
     .diff-meta { color: #8b949e; background: #161b22; }
     .diff-ctx { color: #c9d1d9; }
 
-    .stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-
-    /* Editor / Preview */
+    /* Editor */
     .editor-section { margin-top: 16px; }
     .editor-toolbar {
-      padding: 10px 14px;
+      padding: 12px 14px;
       border-bottom: 1px solid var(--line);
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      background: #14181e;
+      background: #121820;
     }
+    .toolbar-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .toolbar-divider { width: 1px; height: 24px; background: #2f3742; margin: 0 4px; }
     .editor-toolbar .spacer { flex: 1; }
-    .editor-toolbar .toggle {
+    .toggle {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       font-size: 12px;
-      color: var(--muted);
+      color: var(--ink-muted);
       cursor: pointer;
       user-select: none;
+      padding: 6px 0;
     }
-    .editor-toolbar input[type="checkbox"] { accent-color: #2ea043; }
+    .toggle input[type="checkbox"] {
+      width: 14px; height: 14px;
+      accent-color: #2ea043;
+      cursor: pointer;
+    }
     .editor-split {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       min-height: 720px;
     }
-    @media (max-width: 1100px) {
+    @media (max-width: 1120px) {
       .editor-split { grid-template-columns: 1fr; min-height: auto; }
+      .toolbar-divider { display: none; }
     }
     .editor-pane {
       min-width: 0;
       display: flex;
       flex-direction: column;
       border-right: 1px solid var(--line);
+      background: #0d1117;
     }
-    @media (max-width: 1100px) {
+    @media (max-width: 1120px) {
       .editor-pane { border-right: 0; border-bottom: 1px solid var(--line); }
     }
     .preview-pane {
@@ -339,20 +457,32 @@
       background: #0d1117;
     }
     .pane-hd {
-      padding: 8px 14px;
+      padding: 10px 14px;
       font-size: 11px;
       font-weight: 600;
-      color: var(--muted);
+      color: #8b949e;
       border-bottom: 1px solid var(--line);
-      background: #13171d;
+      background: #131920;
       display: flex;
       justify-content: space-between;
       gap: 10px;
       align-items: center;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
     }
-    .pane-hd .right { font-weight: 500; text-transform: none; letter-spacing: 0; }
+    .pane-hd-left { display: inline-flex; align-items: center; gap: 8px; }
+    .pane-hd-left svg { width: 13px; height: 13px; color: #7d8590; }
+    .pane-hd .right {
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #8b949e;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     #tex-editor {
       flex: 1;
       width: 100%;
@@ -360,11 +490,11 @@
       resize: none;
       border: 0;
       border-radius: 0;
-      padding: 14px;
+      padding: 16px;
       margin: 0;
       font-family: var(--mono);
       font-size: 12px;
-      line-height: 1.7;
+      line-height: 1.75;
       color: #d7dce2;
       background: #0d1117;
       outline: none;
@@ -374,10 +504,10 @@
     .preview-frame-wrap {
       flex: 1;
       min-height: 680px;
-      background: #2b313a;
+      background: #3a3f45;
       position: relative;
     }
-    @media (max-width: 1100px) {
+    @media (max-width: 1120px) {
       #tex-editor { min-height: 420px; }
       .preview-frame-wrap { min-height: 520px; }
     }
@@ -395,83 +525,137 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #9aa3ad;
+      color: #aeb6bf;
       font-size: 13px;
       padding: 24px;
       text-align: center;
       pointer-events: none;
+      background: #2f353d;
     }
     .preview-placeholder.hidden { display: none; }
     .compile-status {
-      padding: 8px 14px;
+      padding: 10px 14px;
       font-size: 12px;
-      color: var(--muted);
+      color: var(--ink-muted);
       border-top: 1px solid var(--line);
-      background: #13171d;
-      min-height: 34px;
+      background: #12171e;
+      min-height: 38px;
       font-family: var(--mono);
       white-space: pre-wrap;
     }
     .compile-status.error { color: #ff7b72; }
     .compile-status.ok { color: #7ee787; }
 
+    /* Footer */
     footer {
-      margin-top: 18px;
+      margin-top: 22px;
+      padding: 18px 2px 0;
+      border-top: 1px solid var(--line-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      color: #7d8590;
       font-size: 12px;
-      color: #6e7681;
-      text-align: center;
-      font-family: var(--mono);
     }
+    .footer-left { font-family: var(--mono); color: #6e7681; }
+    .footer-links { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .footer-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #8b949e;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .footer-links a:hover { color: #c9d1d9; }
+    .footer-links svg { width: 14px; height: 14px; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <header>
-      <div>
-        <p class="eyebrow">Local resume tailor</p>
-        <h1>r3sume</h1>
-        <p class="sub">Set your base LaTeX resume template, paste a job description to tailor <strong>Skills</strong> with <strong>OpenCode CLI</strong>, then edit and preview the compiled PDF. Base template is saved locally as <code style="font-family:var(--mono);font-size:12px;color:#c9d1d9">main.tex</code>.</p>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/>
+            <path d="M14 2v5h5"/>
+            <path d="M9 13h6"/>
+            <path d="M9 17h4"/>
+          </svg>
+        </div>
+        <div>
+          <p class="eyebrow">Local resume workspace</p>
+          <h1>r3sume</h1>
+          <p class="sub">Tailor <strong>Skills</strong> to a job description with OpenCode, then edit LaTeX and preview the compiled PDF.</p>
+        </div>
       </div>
-      <div class="pill">127.0.0.1:3142</div>
+      <nav class="top-links" aria-label="Links">
+        <a class="top-link" href="https://github.com/pr4j3sh/r3sume" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.59 2 12.253c0 4.515 2.865 8.342 6.839 9.693.5.095.682-.221.682-.492 0-.242-.009-.885-.014-1.737-2.782.62-3.369-1.37-3.369-1.37-.455-1.185-1.11-1.5-1.11-1.5-.908-.637.069-.624.069-.624 1.003.072 1.531 1.056 1.531 1.056.892 1.565 2.341 1.113 2.91.851.091-.662.35-1.113.636-1.369-2.22-.259-4.555-1.139-4.555-5.07 0-1.12.39-2.036 1.029-2.754-.103-.26-.446-1.303.098-2.716 0 0 .84-.275 2.75 1.052A9.38 9.38 0 0 1 12 7.96c.85.004 1.705.118 2.504.346 1.909-1.327 2.748-1.052 2.748-1.052.546 1.413.202 2.456.1 2.716.64.718 1.028 1.634 1.028 2.754 0 3.941-2.339 4.808-4.566 5.062.359.317.679.943.679 1.9 0 1.371-.013 2.477-.013 2.814 0 .273.18.591.688.491C19.138 20.592 22 16.767 22 12.253 22 6.59 17.523 2 12 2Z"/></svg>
+          <span>Source</span>
+        </a>
+        <a class="top-link" href="https://pr4j3sh.github.io/pr4j3sh/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"/></svg>
+          <span>Portfolio</span>
+        </a>
+        <a class="top-link" href="https://chatw4j3.vercel.app/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Chat</span>
+        </a>
+      </nav>
     </header>
 
     <div class="grid">
       <div class="card">
         <div class="card-hd">
-          <h2>Job description</h2>
+          <div class="card-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+            <h2>Job description</h2>
+          </div>
           <span class="meta">tailor input</span>
         </div>
         <div class="card-bd">
-          <label for="jd">JD <span class="hint">(paste full job description)</span></label>
+          <label for="jd">Job description <span class="hint">Paste the full JD</span></label>
           <textarea id="jd" placeholder="Paste the job description here..." spellcheck="false"></textarea>
 
           <div class="row">
             <div>
-              <label for="company">Company <span class="hint">(optional)</span></label>
+              <label for="company">Company <span class="hint">Optional</span></label>
               <input type="text" id="company" placeholder="e.g. Acme" />
             </div>
             <div>
-              <label for="role">Role <span class="hint">(optional)</span></label>
+              <label for="role">Role <span class="hint">Optional</span></label>
               <input type="text" id="role" placeholder="e.g. Backend Engineer" />
             </div>
           </div>
 
           <div class="actions">
-            <button id="btn" type="button">Tailor Resume</button>
+            <button id="btn" type="button" class="btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.287 1.288L3 12l5.8 1.9a2 2 0 0 1 1.288 1.287L12 21l1.9-5.8a2 2 0 0 1 1.287-1.288L21 12l-5.8-1.9a2 2 0 0 1-1.288-1.287Z"/></svg>
+              <span>Tailor Resume</span>
+            </button>
             <div id="status" class="status" aria-live="polite"></div>
           </div>
 
           <div id="results" class="results">
-            <div class="results-label">Downloads (last tailor run)</div>
+            <div class="results-label">Downloads</div>
             <div class="downloads">
-              <a id="dl-pdf" class="dl" href="#" download><span class="ext">PDF</span> <span id="dl-pdf-name">resume.pdf</span></a>
-              <a id="dl-tex" class="dl" href="#" download><span class="ext">TEX</span> <span id="dl-tex-name">resume.tex</span></a>
+              <a id="dl-pdf" class="dl" href="#" download>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+                <span class="ext">PDF</span> <span id="dl-pdf-name">resume.pdf</span>
+              </a>
+              <a id="dl-tex" class="dl" href="#" download>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+                <span class="ext">TEX</span> <span id="dl-tex-name">resume.tex</span>
+              </a>
             </div>
             <div id="run-meta" class="run-meta"></div>
           </div>
 
           <div class="note">
-            <strong>Rule:</strong> tailor changes only <code>\section{Skills}</code>. JD-mentioned technical skills/keywords are added for ATS coverage, and existing skills are kept. Header, experience, projects, education, dates, and metrics stay identical.
+            <strong>Tailoring rule:</strong> only <code>\section{Skills}</code> is changed. JD keywords are added for ATS coverage and existing skills are kept. Other sections remain unchanged.
           </div>
         </div>
       </div>
@@ -479,7 +663,10 @@
       <div class="stack">
         <div class="card">
           <div class="card-hd">
-            <h2>Debug console</h2>
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+              <h2>Debug console</h2>
+            </div>
             <span class="meta" id="console-meta">idle</span>
           </div>
           <pre id="console" class="console">ready.</pre>
@@ -487,7 +674,10 @@
 
         <div class="card">
           <div class="card-hd">
-            <h2>Changes (diff)</h2>
+            <div class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"/><path d="m8 6-4 4 4 4"/><path d="m16 10 4 4-4 4"/></svg>
+              <h2>Changes</h2>
+            </div>
             <span class="meta" id="diff-meta">no run yet</span>
           </div>
           <div id="diff" class="diff-wrap"><div class="diff-empty">Diff will appear here after a successful tailor run.</div></div>
@@ -497,30 +687,65 @@
 
     <div class="card editor-section">
       <div class="card-hd">
-        <h2>Editor / Preview</h2>
-        <span class="meta" id="editor-meta">edit .tex · auto-compiles preview</span>
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>
+          <h2>Editor &amp; Preview</h2>
+        </div>
+        <span class="meta" id="editor-meta">auto compile</span>
       </div>
       <div class="editor-toolbar">
-        <button id="btn-save-base" type="button" class="small">Save as base template</button>
-        <button id="btn-load-base" type="button" class="secondary small">Load base template</button>
-        <button id="btn-load-tailored" type="button" class="secondary small">Load last tailored</button>
-        <button id="btn-compile" type="button" class="secondary small">Refresh preview</button>
-        <button id="btn-download-tex" type="button" class="secondary small">Download .tex</button>
-        <button id="btn-download-pdf" type="button" class="secondary small">Download PDF</button>
+        <div class="toolbar-group">
+          <button id="btn-save-base" type="button" class="btn-primary btn-small">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>
+            <span>Save as base template</span>
+          </button>
+          <button id="btn-load-base" type="button" class="btn-secondary btn-small">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+            <span>Load base</span>
+          </button>
+          <button id="btn-load-tailored" type="button" class="btn-secondary btn-small">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>Load last tailored</span>
+          </button>
+        </div>
+        <div class="toolbar-divider"></div>
+        <div class="toolbar-group">
+          <button id="btn-compile" type="button" class="btn-secondary btn-small">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span>Refresh preview</span>
+          </button>
+        </div>
+        <div class="toolbar-divider"></div>
+        <div class="toolbar-group">
+          <button id="btn-download-tex" type="button" class="btn-ghost btn-small">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+            <span>Download .tex</span>
+          </button>
+          <button id="btn-download-pdf" type="button" class="btn-ghost btn-small">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+            <span>Download PDF</span>
+          </button>
+        </div>
         <div class="spacer"></div>
         <label class="toggle"><input type="checkbox" id="auto-preview" checked /> Auto preview (1.2s)</label>
       </div>
       <div class="editor-split">
         <div class="editor-pane">
           <div class="pane-hd">
-            <span>LaTeX source</span>
+            <span class="pane-hd-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>
+              <span>LaTeX source</span>
+            </span>
             <span class="right" id="editor-source-label">base: main.tex</span>
           </div>
           <textarea id="tex-editor" spellcheck="false" wrap="off" placeholder="Paste your base LaTeX resume (.tex) here, then click 'Save as base template'..."></textarea>
         </div>
         <div class="preview-pane">
           <div class="pane-hd">
-            <span>PDF preview</span>
+            <span class="pane-hd-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>PDF preview</span>
+            </span>
             <span class="right" id="preview-meta">not compiled</span>
           </div>
           <div class="preview-frame-wrap">
@@ -532,7 +757,23 @@
       <div id="compile-status" class="compile-status">Ready. Edit TeX and preview will recompile automatically.</div>
     </div>
 
-    <footer>opencode cli · docker pdflatex · skills-only tailoring · editable tex + live preview</footer>
+    <footer>
+      <div class="footer-left">r3sume / local resume workspace</div>
+      <div class="footer-links">
+        <a href="https://github.com/pr4j3sh/r3sume" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.59 2 12.253c0 4.515 2.865 8.342 6.839 9.693.5.095.682-.221.682-.492 0-.242-.009-.885-.014-1.737-2.782.62-3.369-1.37-3.369-1.37-.455-1.185-1.11-1.5-1.11-1.5-.908-.637.069-.624.069-.624 1.003.072 1.531 1.056 1.531 1.056.892 1.565 2.341 1.113 2.91.851.091-.662.35-1.113.636-1.369-2.22-.259-4.555-1.139-4.555-5.07 0-1.12.39-2.036 1.029-2.754-.103-.26-.446-1.303.098-2.716 0 0 .84-.275 2.75 1.052A9.38 9.38 0 0 1 12 7.96c.85.004 1.705.118 2.504.346 1.909-1.327 2.748-1.052 2.748-1.052.546 1.413.202 2.456.1 2.716.64.718 1.028 1.634 1.028 2.754 0 3.941-2.339 4.808-4.566 5.062.359.317.679.943.679 1.9 0 1.371-.013 2.477-.013 2.814 0 .273.18.591.688.491C19.138 20.592 22 16.767 22 12.253 22 6.59 17.523 2 12 2Z"/></svg>
+          <span>Source Code</span>
+        </a>
+        <a href="https://pr4j3sh.github.io/pr4j3sh/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"/></svg>
+          <span>Portfolio</span>
+        </a>
+        <a href="https://chatw4j3.vercel.app/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Chat</span>
+        </a>
+      </div>
+    </footer>
   </div>
 
   <script>
@@ -589,7 +830,7 @@
 
     function setBusy(busy) {
       btn.disabled = busy;
-      btn.textContent = busy ? 'Tailoring...' : 'Tailor Resume';
+      btn.querySelector('span').textContent = busy ? 'Tailoring...' : 'Tailor Resume';
       consoleMetaEl.textContent = busy ? 'running' : consoleMetaEl.textContent;
     }
 
@@ -728,7 +969,6 @@
         const msg = (e && e.message) ? e.message : String(e);
         previewMeta.textContent = 'compile error';
         setCompileStatus('Compile error:\n' + msg, 'error');
-        // keep last good preview visible
       } finally {
         compileInFlight = false;
         if (compileQueued) {
@@ -759,7 +999,6 @@
     }
 
     async function downloadEditorPdf() {
-      // Compile current editor content to ensure PDF matches editor
       const tex = texEditor.value || '';
       if (!tex.trim()) { setCompileStatus('Editor is empty.', 'error'); return; }
       setCompileStatus('Compiling PDF for download...', '');
@@ -778,7 +1017,6 @@
         }
         const blob = await res.blob();
         const url = URL.createObjectURL(blob);
-        // also update preview
         setPreviewUrl(url);
         previewMeta.textContent = 'updated ' + new Date().toLocaleTimeString('en-GB', { hour12: false });
         setCompileStatus('PDF compiled. Downloading...', 'ok');
@@ -808,7 +1046,6 @@
         texEditor.value = tex;
         editorSourceLabel.textContent = 'tailored: ' + lastTailored.runId;
         setCompileStatus('Loaded last tailored resume.', 'ok');
-        // show the known-good PDF for this run
         const pdfUrl = '/api/download/' + encodeURIComponent(lastTailored.runId) + '/pdf';
         pdfPreview.src = pdfUrl;
         previewPlaceholder.classList.add('hidden');
@@ -833,7 +1070,7 @@
       clearConsole();
       diffEl.innerHTML = '<div class="diff-empty">Waiting for result...</div>';
       diffMetaEl.textContent = 'pending';
-      setStatus('<span class="spinner"></span>Tailoring skills with OpenCode and compiling PDF…');
+      setStatus('<span class="spinner"></span>Tailoring skills with OpenCode and compiling PDF...');
       appendLog(new Date().toLocaleTimeString('en-GB', { hour12: false }), 'starting request...', 'dim');
 
       try {
@@ -915,7 +1152,6 @@
         setStatus('Done. Tailored resume loaded into editor.', 'ok');
         consoleMetaEl.textContent = 'complete';
 
-        // Load tailored result into editor + preview
         lastTailored = { runId: doneEvent.run_id, tex: null, pdfName: doneEvent.pdf_name, texName: doneEvent.tex_name };
         try {
           const texRes = await fetch(texUrl);
@@ -946,7 +1182,6 @@
       }
     }
 
-    // Wire up events
     btn.addEventListener('click', tailor);
     jdEl.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); tailor(); }
@@ -965,7 +1200,6 @@
       schedulePreview();
     });
 
-    // Tab support in editor
     texEditor.addEventListener('keydown', (e) => {
       if (e.key === 'Tab') {
         e.preventDefault();
@@ -986,7 +1220,6 @@
       if (autoPreviewEl.checked) schedulePreview(300);
     });
 
-    // Initial load
     loadBaseTemplate();
   </script>
 </body>
